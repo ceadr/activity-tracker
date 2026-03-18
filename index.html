@@ -1,0 +1,2887 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人活动记录与评估系统</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#9FA8DA', // 淡紫色
+                        secondary: '#A5D6A7', // 淡绿色
+                        accent: '#FFCCBC', // 淡橙色
+                        dark: '#455A64', // 深灰蓝色
+                        light: '#F5F5F5', // 浅灰色
+                        'primary-light': '#C5CAE9',
+                        'secondary-light': '#C8E6C9',
+                        'accent-light': '#FFE0B2',
+                        'gradient-1': '#B39DDB', // 淡紫
+                        'gradient-2': '#F8BBD0', // 淡粉
+                        'gradient-3': '#80DEEA', // 淡青
+                        'gradient-4': '#FFE0B2', // 淡橙
+                        'macaron-blue': '#B3E5FC',
+                        'macaron-green': '#C8E6C9',
+                        'macaron-pink': '#F8BBD0',
+                        'macaron-purple': '#D1C4E9',
+                        'macaron-yellow': '#FFF9C4',
+                        'macaron-orange': '#FFCCBC',
+                        'macaron-red': '#FFCDD2',
+                        'macaron-teal': '#B2DFDB'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                        'card-hover': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.99);
+                border: 1px solid rgba(255, 255, 255, 0.9);
+                box-shadow: 0 8px 32px rgba(31, 38, 135, 0.1);
+            }
+            .card-transition {
+                transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+            .gradient-bg {
+                background: linear-gradient(135deg, #9FA8DA 0%, #F8BBD0 100%);
+            }
+            .gradient-bg-soft {
+                background: linear-gradient(135deg, #E8EAF6 0%, #FCE4EC 100%);
+            }
+            .gradient-bg-card-1 {
+                background: linear-gradient(135deg, rgba(159, 168, 218, 0.2) 0%, rgba(248, 187, 208, 0.2) 100%);
+            }
+            .gradient-bg-card-2 {
+                background: linear-gradient(135deg, rgba(165, 214, 167, 0.2) 0%, rgba(128, 222, 234, 0.2) 100%);
+            }
+            .gradient-bg-card-3 {
+                background: linear-gradient(135deg, rgba(255, 204, 188, 0.2) 0%, rgba(255, 224, 178, 0.2) 100%);
+            }
+            .gradient-bg-card-4 {
+                background: linear-gradient(135deg, rgba(179, 157, 219, 0.2) 0%, rgba(179, 229, 252, 0.2) 100%);
+            }
+            .gradient-text {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+                background-image: linear-gradient(135deg, #9FA8DA 0%, #F8BBD0 100%);
+            }
+            .gradient-text-soft {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+                background-image: linear-gradient(135deg, #B39DDB 0%, #F8BBD0 100%);
+            }
+            .card-hover-effect:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .btn-hover-effect:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            }
+            .btn-gradient {
+                background: linear-gradient(135deg, #9FA8DA 0%, #F8BBD0 100%);
+                transition: all 0.3s ease;
+                color: #455A64;
+            }
+            .btn-gradient:hover {
+                background: linear-gradient(135deg, #7986CB 0%, #F48FB1 100%);
+                transform: translateY(-2px);
+                box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+                color: white;
+            }
+            .progress-bar-animation {
+                transition: width 1s ease-in-out;
+            }
+            .floating-animation {
+                animation: float 6s ease-in-out infinite;
+            }
+            @keyframes float {
+                0% { transform: translateY(0px); }
+                50% { transform: translateY(-10px); }
+                100% { transform: translateY(0px); }
+            }
+            .pulse-animation {
+                animation: pulse 2s infinite;
+            }
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.05); }
+                100% { transform: scale(1); }
+            }
+        }
+    </style>
+    <style>
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3B82F6;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2563EB;
+        }
+        
+        /* 页面过渡动画 */
+        .page-transition {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .page-enter {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .page-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 活动类型颜色 */
+        .activity-exercise {
+            background-color: rgba(179, 157, 219, 0.8);
+            border-left: 4px solid #B39DDB;
+        }
+        .activity-piano {
+            background-color: rgba(165, 214, 167, 0.8);
+            border-left: 4px solid #A5D6A7;
+        }
+        .activity-study {
+            background-color: rgba(255, 204, 188, 0.8);
+            border-left: 4px solid #FFCCBC;
+        }
+        .activity-diet {
+            background-color: rgba(128, 222, 234, 0.8);
+            border-left: 4px solid #80DEEA;
+        }
+        .activity-other {
+            background-color: rgba(248, 187, 208, 0.8);
+            border-left: 4px solid #F8BBD0;
+        }
+        
+        /* 活动类型选择高亮 */
+        input[name="activity-type"]:checked + div {
+            transform: scale(1.1);
+            box-shadow: 0 0 0 2px white, 0 0 0 4px #9FA8DA;
+        }
+        
+        input[name="activity-type"]:checked + div + span {
+            font-weight: bold;
+            color: #9FA8DA;
+        }
+        
+        /* 活动类型选项矩形框高亮 */
+        input[name="activity-type"]:checked ~ label {
+            border-color: #9FA8DA;
+            background-color: rgba(159, 168, 218, 0.1);
+        }
+        
+        /* 修复选择器，直接选中父级label */
+        label:has(input[name="activity-type"]:checked) {
+            border-color: #9FA8DA;
+            background-color: rgba(159, 168, 218, 0.1);
+        }
+        
+        /* 浮动操作按钮 */
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 50;
+            transition: all 0.3s ease;
+        }
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* 模态框动画 */
+        .modal-content {
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        
+        /* 背景图案 */
+        .pattern-bg {
+            background-image: url('https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=minimal%20modern%20abstract%20background%20with%20soft%20pastel%20colors%20geometric%20shapes&image_size=landscape_16_9');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen pattern-bg">
+    <div class="flex h-screen overflow-hidden">
+        <!-- 侧边导航栏 -->
+        <aside class="hidden md:flex flex-col w-64 bg-white shadow-lg z-10">
+            <div class="p-6">
+                <h1 class="text-xl font-bold text-gray-800">活动记录系统</h1>
+                <p class="text-sm text-gray-500 mt-1">记录每一个精彩瞬间</p>
+            </div>
+            <nav class="flex-1 px-4 py-2 space-y-1">
+                <a href="#" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-primary hover:text-white transition-all" data-page="dashboard">
+                    <i class="fa fa-dashboard w-5 text-center"></i>
+                    <span class="ml-3">仪表盘</span>
+                </a>
+                <a href="#" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-primary hover:text-white transition-all" data-page="activities">
+                    <i class="fa fa-list w-5 text-center"></i>
+                    <span class="ml-3">活动记录</span>
+                </a>
+                <a href="#" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-primary hover:text-white transition-all" data-page="weekly-plan">
+                    <i class="fa fa-calendar-check-o w-5 text-center"></i>
+                    <span class="ml-3">周计划</span>
+                </a>
+                <a href="#" class="nav-link flex items-center px-4 py-3 text-gray-700 rounded-lg hover:bg-primary hover:text-white transition-all" data-page="weekly-review">
+                    <i class="fa fa-line-chart w-5 text-center"></i>
+                    <span class="ml-3">周评估</span>
+                </a>
+            </nav>
+            
+            <div class="p-4 border-t">
+                <div class="flex items-center cursor-pointer" id="user-account-btn">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-gradient-1 flex items-center justify-center text-white">
+                        <i class="fa fa-user"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm font-medium">用户</p>
+                        <p class="text-xs text-gray-500">个人账号</p>
+                    </div>
+                </div>
+                <button class="mt-4 w-full flex items-center justify-center px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-all" id="settings-btn">
+                    <i class="fa fa-cog mr-2"></i>
+                    <span>设置</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- 移动端导航栏 -->
+        <div class="fixed bottom-0 left-0 right-0 bg-white shadow-lg md:hidden z-20">
+            <div class="flex justify-around">
+                <a href="#" class="mobile-nav-link flex flex-col items-center py-3 text-gray-500" data-page="dashboard">
+                    <i class="fa fa-dashboard"></i>
+                    <span class="text-xs mt-1">仪表盘</span>
+                </a>
+                <a href="#" class="mobile-nav-link flex flex-col items-center py-3 text-gray-500" data-page="activities">
+                    <i class="fa fa-list"></i>
+                    <span class="text-xs mt-1">活动</span>
+                </a>
+                <a href="#" class="mobile-nav-link flex flex-col items-center py-3 text-gray-500" data-page="weekly-plan">
+                    <i class="fa fa-calendar-check-o"></i>
+                    <span class="text-xs mt-1">计划</span>
+                </a>
+                <a href="#" class="mobile-nav-link flex flex-col items-center py-3 text-gray-500" data-page="weekly-review">
+                    <i class="fa fa-line-chart"></i>
+                    <span class="text-xs mt-1">评估</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 主内容区域 -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- 顶部导航栏 -->
+            <header class="bg-white shadow-sm sticky top-0 z-10">
+                <div class="flex items-center justify-between px-6 py-4">
+                    <div class="flex items-center">
+                        <button class="md:hidden mr-4 text-gray-500" id="mobile-menu-btn">
+                            <i class="fa fa-bars"></i>
+                        </button>
+                        <h2 class="text-lg font-semibold text-gray-800" id="page-title">仪表盘</h2>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="p-2 text-gray-500 hover:text-gray-700 rounded-full hover:bg-gray-100 transition-all">
+                            <i class="fa fa-bell"></i>
+                        </button>
+                        <button class="p-2 text-gray-500 hover:text-gray-700 rounded-full hover:bg-gray-100 transition-all">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- 页面内容 -->
+            <div class="p-6 pb-20 md:pb-6">
+                <!-- 仪表盘页面 -->
+                <div id="dashboard-page" class="page-content page-transition">
+                    <!-- 欢迎卡片 -->
+                    <div class="bg-white rounded-xl shadow-card p-6 mb-6 glass-effect card-transition">
+                        <div class="flex flex-col md:flex-row items-start md:items-center justify-between">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-800">欢迎回来！</h3>
+                                <p class="text-gray-600 mt-1">今天是 <span id="current-date"></span>，让我们开始记录今天的活动吧！</p>
+                            </div>
+                            <button id="quick-add-btn" class="mt-4 md:mt-0 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-light transition-all btn-hover-effect">
+                                <i class="fa fa-plus mr-2"></i>
+                                快速添加
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 统计卡片 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                        <!-- 今日活动 -->
+                        <div class="bg-white rounded-xl shadow-card p-6 glass-effect card-transition card-hover-effect">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">今日活动</p>
+                                    <h4 class="text-2xl font-bold text-gray-800 mt-1" id="today-activities-count">0</h4>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                                    <i class="fa fa-calendar"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="flex items-center">
+                                    <span class="text-xs text-gray-500">较昨日</span>
+                                    <span class="ml-2 text-xs text-green-600 flex items-center">
+                                        <i class="fa fa-arrow-up mr-1"></i>
+                                        <span id="activities-change">0%</span>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 本周计划完成率 -->
+                        <div class="bg-white rounded-xl shadow-card p-6 glass-effect card-transition card-hover-effect">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">本周计划完成率</p>
+                                    <h4 class="text-2xl font-bold text-gray-800 mt-1" id="weekly-completion-rate">0%</h4>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                                    <i class="fa fa-check-circle"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-green-500 rounded-full h-2 progress-bar-animation" id="completion-progress" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 总活动时长 -->
+                        <div class="bg-white rounded-xl shadow-card p-6 glass-effect card-transition card-hover-effect">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">总活动时长</p>
+                                    <h4 class="text-2xl font-bold text-gray-800 mt-1" id="total-duration">0</h4>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
+                                    <i class="fa fa-clock-o"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="flex items-center">
+                                    <span class="text-xs text-gray-500">本周</span>
+                                    <span class="ml-2 text-xs text-orange-600">
+                                        <span id="weekly-duration">0</span> 分钟
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 连续打卡 -->
+                        <div class="bg-white rounded-xl shadow-card p-6 glass-effect card-transition card-hover-effect">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-gray-500">连续打卡</p>
+                                    <h4 class="text-2xl font-bold text-gray-800 mt-1" id="streak-days">0</h4>
+                                </div>
+                                <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center text-purple-600">
+                                    <i class="fa fa-fire"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="flex items-center">
+                                    <span class="text-xs text-gray-500">距离目标</span>
+                                    <span class="ml-2 text-xs text-purple-600">
+                                        还差 <span id="days-to-goal">0</span> 天
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 图表和活动列表 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- 活动分布图表 -->
+                        <div class="bg-white rounded-xl shadow-card p-6 glass-effect card-transition lg:col-span-1">
+                            <h3 class="text-lg font-semibold text-gray-800 mb-4">活动分布</h3>
+                            <div class="h-64">
+                                <canvas id="activity-distribution-chart"></canvas>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mt-4">
+                                <div class="flex items-center">
+                                    <span class="inline-block w-3 h-3 rounded-full bg-blue-500 mr-2"></span>
+                                    <span class="text-sm text-gray-600">运动</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="inline-block w-3 h-3 rounded-full bg-green-500 mr-2"></span>
+                                    <span class="text-sm text-gray-600">弹琴</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="inline-block w-3 h-3 rounded-full bg-orange-500 mr-2"></span>
+                                    <span class="text-sm text-gray-600">学习</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="inline-block w-3 h-3 rounded-full bg-pink-500 mr-2"></span>
+                                    <span class="text-sm text-gray-600">饮食</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 活动趋势图表 -->
+                        <div class="bg-white rounded-xl shadow-card p-6 glass-effect card-transition lg:col-span-2">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-800">活动趋势</h3>
+                                <div class="flex space-x-2">
+                                    <button class="trend-filter px-3 py-1 text-xs bg-primary text-white rounded-full" data-days="7">7天</button>
+                                    <button class="trend-filter px-3 py-1 text-xs bg-gray-200 text-gray-700 rounded-full" data-days="30">30天</button>
+                                    <button class="trend-filter px-3 py-1 text-xs bg-gray-200 text-gray-700 rounded-full" data-days="90">90天</button>
+                                </div>
+                            </div>
+                            <div class="h-64">
+                                <canvas id="activity-trend-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 今日活动列表 -->
+                    <div class="mt-6">
+                        <div class="bg-white rounded-xl shadow-card p-6 glass-effect card-transition">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-800">今日活动</h3>
+                                <button id="add-activity-btn" class="px-3 py-1 text-sm bg-primary text-white rounded-lg hover:bg-primary-light transition-all">
+                                    <i class="fa fa-plus mr-1"></i>
+                                    添加活动
+                                </button>
+                            </div>
+                            <div id="today-activities-list" class="space-y-3">
+                                <!-- 活动列表将通过JavaScript动态生成 -->
+                                <div class="text-center text-gray-500 py-8" id="no-activities-today">
+                                    <i class="fa fa-calendar-o text-4xl mb-2"></i>
+                                    <p>今天还没有记录任何活动</p>
+                                    <button id="add-first-activity" class="mt-4 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-light transition-all">
+                                        添加第一个活动
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 活动记录页面 -->
+                <div id="activities-page" class="page-content page-transition hidden">
+                    <!-- 筛选和搜索 -->
+                    <div class="bg-white rounded-xl shadow-card p-6 mb-6 glass-effect card-transition">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="flex items-center space-x-4">
+                                <div class="relative">
+                                    <input type="text" placeholder="搜索活动..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <i class="fa fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                                </div>
+                                <select class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <option value="">所有类型</option>
+                                    <option value="exercise">运动</option>
+                                    <option value="piano">弹琴</option>
+                                    <option value="study">学习</option>
+                                    <option value="diet">饮食</option>
+                                    <option value="other">其他</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button class="px-3 py-2 bg-primary text-white rounded-lg hover:bg-primary-light transition-all">
+                                    <i class="fa fa-filter mr-1"></i>
+                                    筛选
+                                </button>
+                                <button class="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-all">
+                                    <i class="fa fa-download mr-1"></i>
+                                    导出
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 活动表格 -->
+                    <div class="bg-white rounded-xl shadow-card overflow-hidden glass-effect card-transition">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">活动</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">类型</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">日期</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">时长</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200" id="activities-table-body">
+                                    <!-- 活动表格将通过JavaScript动态生成 -->
+                                    <tr>
+                                        <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                                            <i class="fa fa-calendar-o text-4xl mb-2"></i>
+                                            <p>还没有记录任何活动</p>
+                                            <button id="add-first-activity-table" class="mt-4 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-light transition-all">
+                                                添加第一个活动
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="px-6 py-4 border-t border-gray-200">
+                            <div class="flex items-center justify-between">
+                                <div class="text-sm text-gray-500">
+                                    显示 <span id="activities-showing">0</span> 条，共 <span id="activities-total">0</span> 条
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-all">
+                                        上一页
+                                    </button>
+                                    <button class="px-3 py-1 bg-primary text-white rounded-lg">
+                                        1
+                                    </button>
+                                    <button class="px-3 py-1 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-all">
+                                        下一页
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 周计划页面 -->
+                <div id="weekly-plan-page" class="page-content page-transition hidden">
+                    <!-- 周计划卡片 -->
+                    <div class="bg-white rounded-xl shadow-card p-6 mb-6 glass-effect card-transition">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="flex items-center space-x-4">
+                                <button id="prev-week" class="p-2 text-gray-500 hover:text-gray-700 rounded-full hover:bg-gray-100 transition-all">
+                                    <i class="fa fa-chevron-left"></i>
+                                </button>
+                                <h3 class="text-lg font-semibold text-gray-800" id="current-week-range"></h3>
+                                <button id="next-week" class="p-2 text-gray-500 hover:text-gray-700 rounded-full hover:bg-gray-100 transition-all">
+                                    <i class="fa fa-chevron-right"></i>
+                                </button>
+                            </div>
+                            <button id="save-weekly-plan" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-light transition-all btn-hover-effect">
+                                <i class="fa fa-save mr-2"></i>
+                                保存计划
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 周计划表格 -->
+                    <div class="bg-white rounded-xl shadow-card p-6 mb-6 glass-effect card-transition">
+                        <h4 class="text-md font-semibold text-gray-800 mb-4">本周目标</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <!-- 运动目标 -->
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="flex items-center mb-3">
+                                    <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 mr-2">
+                                        <i class="fa fa-heartbeat"></i>
+                                    </div>
+                                    <h5 class="font-medium text-gray-800">运动</h5>
+                                </div>
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-sm text-gray-600 mb-1">总时长（分钟）</label>
+                                        <input type="number" id="exercise-duration" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="例如：150">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-600 mb-1">次数</label>
+                                        <input type="number" id="exercise-count" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="例如：5">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 弹琴目标 -->
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="flex items-center mb-3">
+                                    <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center text-green-600 mr-2">
+                                        <i class="fa fa-music"></i>
+                                    </div>
+                                    <h5 class="font-medium text-gray-800">弹琴</h5>
+                                </div>
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-sm text-gray-600 mb-1">总时长（分钟）</label>
+                                        <input type="number" id="piano-duration" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="例如：120">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-600 mb-1">次数</label>
+                                        <input type="number" id="piano-count" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="例如：4">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 学习目标 -->
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="flex items-center mb-3">
+                                    <div class="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600 mr-2">
+                                        <i class="fa fa-book"></i>
+                                    </div>
+                                    <h5 class="font-medium text-gray-800">学习</h5>
+                                </div>
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-sm text-gray-600 mb-1">总时长（分钟）</label>
+                                        <input type="number" id="study-duration" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="例如：300">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm text-gray-600 mb-1">次数</label>
+                                        <input type="number" id="study-count" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="例如：7">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 饮食目标 -->
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="flex items-center mb-3">
+                                    <div class="w-8 h-8 rounded-full bg-pink-100 flex items-center justify-center text-pink-600 mr-2">
+                                        <i class="fa fa-cutlery"></i>
+                                    </div>
+                                    <h5 class="font-medium text-gray-800">饮食</h5>
+                                </div>
+                                <div class="space-y-3">
+                                    <div>
+                                        <label class="block text-sm text-gray-600 mb-1">健康饮食次数</label>
+                                        <input type="number" id="diet-count" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="例如：15">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 本周重点 -->
+                        <div class="mt-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">本周重点</label>
+                            <textarea id="weekly-focus" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="写下本周的重点目标或计划..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- 周计划日历 -->
+                    <div class="bg-white rounded-xl shadow-card p-6 glass-effect card-transition">
+                        <h4 class="text-md font-semibold text-gray-800 mb-4">周计划日历</h4>
+                        <div class="grid grid-cols-7 gap-4">
+                            <!-- 周一 -->
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="text-center mb-3">
+                                    <p class="text-sm font-medium text-gray-800">周一</p>
+                                    <p class="text-xs text-gray-500" id="monday-date"></p>
+                                </div>
+                                <div id="monday-activities" class="space-y-2 max-h-64 overflow-y-auto">
+                                    <!-- 活动将通过JavaScript动态生成 -->
+                                </div>
+                            </div>
+
+                            <!-- 周二 -->
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="text-center mb-3">
+                                    <p class="text-sm font-medium text-gray-800">周二</p>
+                                    <p class="text-xs text-gray-500" id="tuesday-date"></p>
+                                </div>
+                                <div id="tuesday-activities" class="space-y-2 max-h-64 overflow-y-auto">
+                                    <!-- 活动将通过JavaScript动态生成 -->
+                                </div>
+                            </div>
+
+                            <!-- 周三 -->
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="text-center mb-3">
+                                    <p class="text-sm font-medium text-gray-800">周三</p>
+                                    <p class="text-xs text-gray-500" id="wednesday-date"></p>
+                                </div>
+                                <div id="wednesday-activities" class="space-y-2 max-h-64 overflow-y-auto">
+                                    <!-- 活动将通过JavaScript动态生成 -->
+                                </div>
+                            </div>
+
+                            <!-- 周四 -->
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="text-center mb-3">
+                                    <p class="text-sm font-medium text-gray-800">周四</p>
+                                    <p class="text-xs text-gray-500" id="thursday-date"></p>
+                                </div>
+                                <div id="thursday-activities" class="space-y-2 max-h-64 overflow-y-auto">
+                                    <!-- 活动将通过JavaScript动态生成 -->
+                                </div>
+                            </div>
+
+                            <!-- 周五 -->
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="text-center mb-3">
+                                    <p class="text-sm font-medium text-gray-800">周五</p>
+                                    <p class="text-xs text-gray-500" id="friday-date"></p>
+                                </div>
+                                <div id="friday-activities" class="space-y-2 max-h-64 overflow-y-auto">
+                                    <!-- 活动将通过JavaScript动态生成 -->
+                                </div>
+                            </div>
+
+                            <!-- 周六 -->
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="text-center mb-3">
+                                    <p class="text-sm font-medium text-gray-800">周六</p>
+                                    <p class="text-xs text-gray-500" id="saturday-date"></p>
+                                </div>
+                                <div id="saturday-activities" class="space-y-2 max-h-64 overflow-y-auto">
+                                    <!-- 活动将通过JavaScript动态生成 -->
+                                </div>
+                            </div>
+
+                            <!-- 周日 -->
+                            <div class="border border-gray-200 rounded-lg p-4">
+                                <div class="text-center mb-3">
+                                    <p class="text-sm font-medium text-gray-800">周日</p>
+                                    <p class="text-xs text-gray-500" id="sunday-date"></p>
+                                </div>
+                                <div id="sunday-activities" class="space-y-2 max-h-64 overflow-y-auto">
+                                    <!-- 活动将通过JavaScript动态生成 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 周评估页面 -->
+                <div id="weekly-review-page" class="page-content page-transition hidden">
+                    <!-- 周评估卡片 -->
+                    <div class="bg-white rounded-xl shadow-card p-6 mb-6 glass-effect card-transition">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="flex items-center space-x-4">
+                                <button id="prev-review-week" class="p-2 text-gray-500 hover:text-gray-700 rounded-full hover:bg-gray-100 transition-all">
+                                    <i class="fa fa-chevron-left"></i>
+                                </button>
+                                <h3 class="text-lg font-semibold text-gray-800" id="review-week-range"></h3>
+                                <button id="next-review-week" class="p-2 text-gray-500 hover:text-gray-700 rounded-full hover:bg-gray-100 transition-all">
+                                    <i class="fa fa-chevron-right"></i>
+                                </button>
+                            </div>
+                            <button id="save-weekly-review" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-light transition-all btn-hover-effect">
+                                <i class="fa fa-save mr-2"></i>
+                                保存评估
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 完成率和图表 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                        <!-- 完成率图表 -->
+                        <div class="bg-white rounded-xl shadow-card p-6 glass-effect card-transition">
+                            <h4 class="text-md font-semibold text-gray-800 mb-4">目标完成率</h4>
+                            <div class="h-64">
+                                <canvas id="completion-rate-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- 时间分布图表 -->
+                        <div class="bg-white rounded-xl shadow-card p-6 glass-effect card-transition">
+                            <h4 class="text-md font-semibold text-gray-800 mb-4">时间分布</h4>
+                            <div class="h-64">
+                                <canvas id="time-distribution-chart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- 总体评分 -->
+                        <div class="bg-white rounded-xl shadow-card p-6 glass-effect card-transition">
+                            <h4 class="text-md font-semibold text-gray-800 mb-4">本周评分</h4>
+                            <div class="flex items-center justify-center">
+                                <div class="text-center">
+                                    <div class="flex items-center justify-center space-x-2 mb-2">
+                                        <input type="radio" id="rating-1" name="overall-rating" value="1" class="hidden">
+                                        <label for="rating-1" class="text-2xl text-gray-300 hover:text-yellow-400 cursor-pointer">
+                                            <i class="fa fa-star"></i>
+                                        </label>
+                                        <input type="radio" id="rating-2" name="overall-rating" value="2" class="hidden">
+                                        <label for="rating-2" class="text-2xl text-gray-300 hover:text-yellow-400 cursor-pointer">
+                                            <i class="fa fa-star"></i>
+                                        </label>
+                                        <input type="radio" id="rating-3" name="overall-rating" value="3" class="hidden">
+                                        <label for="rating-3" class="text-2xl text-gray-300 hover:text-yellow-400 cursor-pointer">
+                                            <i class="fa fa-star"></i>
+                                        </label>
+                                        <input type="radio" id="rating-4" name="overall-rating" value="4" class="hidden">
+                                        <label for="rating-4" class="text-2xl text-gray-300 hover:text-yellow-400 cursor-pointer">
+                                            <i class="fa fa-star"></i>
+                                        </label>
+                                        <input type="radio" id="rating-5" name="overall-rating" value="5" class="hidden">
+                                        <label for="rating-5" class="text-2xl text-gray-300 hover:text-yellow-400 cursor-pointer">
+                                            <i class="fa fa-star"></i>
+                                        </label>
+                                    </div>
+                                    <p class="text-sm text-gray-600" id="rating-text">请选择评分</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 活动详情表格 -->
+                    <div class="bg-white rounded-xl shadow-card p-6 mb-6 glass-effect card-transition">
+                        <h4 class="text-md font-semibold text-gray-800 mb-4">活动详情</h4>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">活动类型</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">目标时长</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">实际时长</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">目标次数</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">实际次数</th>
+                                        <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">完成率</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200" id="review-activities-table">
+                                    <!-- 表格内容将通过JavaScript动态生成 -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- 评估表单 -->
+                    <div class="bg-white rounded-xl shadow-card p-6 glass-effect card-transition">
+                        <h4 class="text-md font-semibold text-gray-800 mb-4">本周总结</h4>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">做得好的地方</label>
+                                <textarea id="strengths" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="记录本周做得好的地方..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">需要改进的地方</label>
+                                <textarea id="improvements" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="记录本周需要改进的地方..."></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">下周重点</label>
+                                <textarea id="next-week-focus" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="制定下周的重点目标..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 添加活动模态框 -->
+    <div id="add-activity-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="modal-content absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white rounded-xl shadow-lg w-full max-w-md glass-effect">
+            <div class="flex justify-between items-center p-6 border-b">
+                <h3 class="text-lg font-semibold text-gray-800">添加活动</h3>
+                <button class="close-modal text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <form id="add-activity-form" class="p-6">
+                <div class="space-y-4">
+                    <!-- 活动类型 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">活动类型</label>
+                        <div class="grid grid-cols-5 gap-2">
+                            <label class="flex flex-col items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary hover:bg-primary hover:bg-opacity-5 transition-all">
+                                <input type="radio" name="activity-type" value="exercise" class="hidden" checked>
+                                <div class="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-blue-600">
+                                    <i class="fa fa-heartbeat"></i>
+                                </div>
+                                <span class="text-xs mt-1 text-gray-700">运动</span>
+                            </label>
+                            <label class="flex flex-col items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary hover:bg-primary hover:bg-opacity-5 transition-all">
+                                <input type="radio" name="activity-type" value="piano" class="hidden">
+                                <div class="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
+                                    <i class="fa fa-music"></i>
+                                </div>
+                                <span class="text-xs mt-1 text-gray-700">弹琴</span>
+                            </label>
+                            <label class="flex flex-col items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary hover:bg-primary hover:bg-opacity-5 transition-all">
+                                <input type="radio" name="activity-type" value="study" class="hidden">
+                                <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
+                                    <i class="fa fa-book"></i>
+                                </div>
+                                <span class="text-xs mt-1 text-gray-700">学习</span>
+                            </label>
+                            <label class="flex flex-col items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary hover:bg-primary hover:bg-opacity-5 transition-all">
+                                <input type="radio" name="activity-type" value="diet" class="hidden">
+                                <div class="w-10 h-10 rounded-full bg-pink-100 flex items-center justify-center text-pink-600">
+                                    <i class="fa fa-cutlery"></i>
+                                </div>
+                                <span class="text-xs mt-1 text-gray-700">饮食</span>
+                            </label>
+                            <label class="flex flex-col items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:border-primary hover:bg-primary hover:bg-opacity-5 transition-all">
+                                <input type="radio" name="activity-type" value="other" class="hidden">
+                                <div class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-600">
+                                    <i class="fa fa-ellipsis-h"></i>
+                                </div>
+                                <span class="text-xs mt-1 text-gray-700">其他</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 活动描述 -->
+                    <div>
+                        <label for="activity-description" class="block text-sm font-medium text-gray-700 mb-2">活动描述</label>
+                        <input type="text" id="activity-description" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="例如：跑步、练习钢琴曲、学习编程...">
+                    </div>
+
+                    <!-- 活动日期 -->
+                    <div>
+                        <label for="activity-date" class="block text-sm font-medium text-gray-700 mb-2">活动日期</label>
+                        <input type="date" id="activity-date" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                    </div>
+
+                    <!-- 活动时长 -->
+                    <div>
+                        <label for="activity-duration" class="block text-sm font-medium text-gray-700 mb-2">活动时长（分钟）</label>
+                        <input type="number" id="activity-duration" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="例如：30">
+                    </div>
+
+                    <!-- 活动备注 -->
+                    <div>
+                        <label for="activity-notes" class="block text-sm font-medium text-gray-700 mb-2">备注</label>
+                        <textarea id="activity-notes" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="添加一些备注..."></textarea>
+                    </div>
+
+                    <!-- 完成状态 -->
+                    <div class="flex items-center">
+                        <input type="checkbox" id="activity-completed" class="w-4 h-4 text-primary focus:ring-primary border-gray-300 rounded" checked>
+                        <label for="activity-completed" class="ml-2 text-sm text-gray-700">已完成</label>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end space-x-3">
+                    <button type="button" class="close-modal px-4 py-2 text-sm text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-all">取消</button>
+                    <button type="submit" class="px-4 py-2 text-sm text-white bg-primary rounded-lg hover:bg-primary-light transition-all">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // 数据管理类
+        const AppData = {
+            activities: [],
+            weeklyPlans: [],
+            weeklyReviews: [],
+
+            init() {
+                // 从localStorage加载数据
+                const savedActivities = localStorage.getItem('activities');
+                const savedWeeklyPlans = localStorage.getItem('weeklyPlans');
+                const savedWeeklyReviews = localStorage.getItem('weeklyReviews');
+                
+                if (savedActivities) {
+                    this.activities = JSON.parse(savedActivities).map(activity => ({
+                        ...activity,
+                        date: new Date(activity.date),
+                        createdAt: new Date(activity.createdAt)
+                    }));
+                }
+                
+                if (savedWeeklyPlans) {
+                    this.weeklyPlans = JSON.parse(savedWeeklyPlans).map(plan => ({
+                        ...plan,
+                        startDate: new Date(plan.startDate),
+                        endDate: new Date(plan.endDate),
+                        createdAt: new Date(plan.createdAt),
+                        updatedAt: new Date(plan.updatedAt)
+                    }));
+                }
+                
+                if (savedWeeklyReviews) {
+                    this.weeklyReviews = JSON.parse(savedWeeklyReviews).map(review => ({
+                        ...review,
+                        startDate: new Date(review.startDate),
+                        endDate: new Date(review.endDate),
+                        createdAt: new Date(review.createdAt)
+                    }));
+                }
+                
+                // 如果没有数据，添加一些示例数据
+                if (this.activities.length === 0) {
+                    this.addSampleData();
+                }
+            },
+            
+            // 添加示例数据
+            addSampleData() {
+                const today = new Date();
+                const yesterday = new Date(today);
+                yesterday.setDate(yesterday.getDate() - 1);
+                
+                const twoDaysAgo = new Date(today);
+                twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
+                
+                // 添加示例活动
+                this.addActivity({
+                    type: 'exercise',
+                    description: '跑步',
+                    duration: 30,
+                    date: today,
+                    completed: true,
+                    notes: '在公园跑步，感觉很好'
+                });
+                
+                this.addActivity({
+                    type: 'piano',
+                    description: '练习钢琴曲',
+                    duration: 45,
+                    date: today,
+                    completed: true,
+                    notes: '练习了新曲子'
+                });
+                
+                this.addActivity({
+                    type: 'study',
+                    description: '学习编程',
+                    duration: 60,
+                    date: yesterday,
+                    completed: true,
+                    notes: '学习了JavaScript基础'
+                });
+                
+                this.addActivity({
+                    type: 'diet',
+                    description: '健康饮食',
+                    duration: 20,
+                    date: yesterday,
+                    completed: true,
+                    notes: '吃了蔬菜沙拉'
+                });
+                
+                this.addActivity({
+                    type: 'exercise',
+                    description: '游泳',
+                    duration: 40,
+                    date: twoDaysAgo,
+                    completed: true,
+                    notes: '在游泳馆游泳'
+                });
+                
+                this.addActivity({
+                    type: 'study',
+                    description: '阅读',
+                    duration: 30,
+                    date: twoDaysAgo,
+                    completed: true,
+                    notes: '阅读了专业书籍'
+                });
+                
+                // 创建本周计划
+                const startOfWeek = new Date(today);
+                const day = startOfWeek.getDay();
+                const diff = startOfWeek.getDate() - day + (day === 0 ? -6 : 1); // 调整到周一
+                startOfWeek.setDate(diff);
+                
+                const endOfWeek = new Date(startOfWeek);
+                endOfWeek.setDate(startOfWeek.getDate() + 6);
+                
+                this.addWeeklyPlan({
+                    startDate: startOfWeek,
+                    endDate: endOfWeek,
+                    activities: [
+                        { type: 'exercise', targetDuration: 150, targetCount: 5, notes: '每周运动5次，共150分钟' },
+                        { type: 'piano', targetDuration: 120, targetCount: 4, notes: '每周弹琴4次，共120分钟' },
+                        { type: 'study', targetDuration: 300, targetCount: 7, notes: '每天学习，共300分钟' },
+                        { type: 'diet', targetCount: 15, notes: '健康饮食15次' }
+                    ]
+                });
+                
+                // 创建上周评估
+                const lastWeekStart = new Date(startOfWeek);
+                lastWeekStart.setDate(startOfWeek.getDate() - 7);
+                
+                const lastWeekEnd = new Date(endOfWeek);
+                lastWeekEnd.setDate(endOfWeek.getDate() - 7);
+                
+                this.addWeeklyReview({
+                    planId: 'last-week',
+                    startDate: lastWeekStart,
+                    endDate: lastWeekEnd,
+                    completionRate: 85,
+                    actualActivities: [
+                        { type: 'exercise', actualDuration: 130, actualCount: 4, targetDuration: 150, targetCount: 5 },
+                        { type: 'piano', actualDuration: 120, actualCount: 4, targetDuration: 120, targetCount: 4 },
+                        { type: 'study', actualDuration: 320, actualCount: 7, targetDuration: 300, targetCount: 7 },
+                        { type: 'diet', actualCount: 14, targetCount: 15 }
+                    ],
+                    strengths: '学习计划完成得很好，每天都有坚持学习。',
+                    improvements: '运动计划没有完全完成，下周需要加强。',
+                    nextWeekFocus: '增加运动时间，保持学习状态。',
+                    overallRating: 4
+                });
+            },
+            
+            // 添加活动
+            addActivity(activityData) {
+                const activity = {
+                    id: Date.now().toString(),
+                    type: activityData.type,
+                    description: activityData.description,
+                    duration: activityData.duration || 0,
+                    date: activityData.date,
+                    completed: activityData.completed !== undefined ? activityData.completed : true,
+                    notes: activityData.notes || '',
+                    createdAt: new Date()
+                };
+                
+                this.activities.push(activity);
+                this.saveActivities();
+                return activity;
+            },
+            
+            // 更新活动
+            updateActivity(id, updatedData) {
+                const index = this.activities.findIndex(activity => activity.id === id);
+                if (index !== -1) {
+                    this.activities[index] = {
+                        ...this.activities[index],
+                        ...updatedData,
+                        date: updatedData.date ? new Date(updatedData.date) : this.activities[index].date
+                    };
+                    this.saveActivities();
+                    return this.activities[index];
+                }
+                return null;
+            },
+            
+            // 删除活动
+            deleteActivity(id) {
+                const index = this.activities.findIndex(activity => activity.id === id);
+                if (index !== -1) {
+                    this.activities.splice(index, 1);
+                    this.saveActivities();
+                    return true;
+                }
+                return false;
+            },
+            
+            // 获取今日活动
+            getTodayActivities() {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                
+                return this.activities.filter(activity => {
+                    const activityDate = new Date(activity.date);
+                    activityDate.setHours(0, 0, 0, 0);
+                    return activityDate >= today && activityDate < tomorrow;
+                });
+            },
+            
+            // 获取指定日期范围内的活动
+            getActivitiesByDateRange(startDate, endDate) {
+                return this.activities.filter(activity => {
+                    const activityDate = new Date(activity.date);
+                    return activityDate >= startDate && activityDate <= endDate;
+                });
+            },
+            
+            // 添加周计划
+            addWeeklyPlan(planData) {
+                const plan = {
+                    id: Date.now().toString(),
+                    startDate: planData.startDate,
+                    endDate: planData.endDate,
+                    activities: planData.activities || [],
+                    notes: planData.notes || '',
+                    createdAt: new Date(),
+                    updatedAt: new Date()
+                };
+                
+                this.weeklyPlans.push(plan);
+                this.saveWeeklyPlans();
+                return plan;
+            },
+            
+            // 更新周计划
+            updateWeeklyPlan(id, updatedData) {
+                const index = this.weeklyPlans.findIndex(plan => plan.id === id);
+                if (index !== -1) {
+                    this.weeklyPlans[index] = {
+                        ...this.weeklyPlans[index],
+                        ...updatedData,
+                        updatedAt: new Date()
+                    };
+                    this.saveWeeklyPlans();
+                    return this.weeklyPlans[index];
+                }
+                return null;
+            },
+            
+            // 获取指定日期的周计划
+            getWeekPlanByDate(date) {
+                return this.weeklyPlans.find(plan => {
+                    return date >= plan.startDate && date <= plan.endDate;
+                });
+            },
+            
+            // 添加周评估
+            addWeeklyReview(reviewData) {
+                const review = {
+                    id: Date.now().toString(),
+                    planId: reviewData.planId || '',
+                    startDate: reviewData.startDate,
+                    endDate: reviewData.endDate,
+                    completionRate: reviewData.completionRate || 0,
+                    actualActivities: reviewData.actualActivities || [],
+                    strengths: reviewData.strengths || '',
+                    improvements: reviewData.improvements || '',
+                    nextWeekFocus: reviewData.nextWeekFocus || '',
+                    overallRating: reviewData.overallRating || 0,
+                    createdAt: new Date()
+                };
+                
+                this.weeklyReviews.push(review);
+                this.saveWeeklyReviews();
+                return review;
+            },
+            
+            // 获取指定日期的周评估
+            getWeekReviewByDate(date) {
+                return this.weeklyReviews.find(review => {
+                    return date >= review.startDate && date <= review.endDate;
+                });
+            },
+            
+            // 保存数据到localStorage
+            saveActivities() {
+                localStorage.setItem('activities', JSON.stringify(this.activities));
+            },
+            
+            saveWeeklyPlans() {
+                localStorage.setItem('weeklyPlans', JSON.stringify(this.weeklyPlans));
+            },
+            
+            saveWeeklyReviews() {
+                localStorage.setItem('weeklyReviews', JSON.stringify(this.weeklyReviews));
+            }
+        };
+
+        // 应用控制器
+        const AppController = {
+            currentPage: 'dashboard',
+            trendFilterDays: 7,
+            currentWeekOffset: 0,
+            activityDistributionChart: null,
+            activityTrendChart: null,
+            completionRateChart: null,
+            timeDistributionChart: null,
+
+            init() {
+                // 初始化数据
+                AppData.init();
+                
+                // 设置事件监听
+                this.setupEventListeners();
+                
+                // 初始化仪表盘
+                this.initDashboard();
+                
+                // 显示默认页面
+                this.showPage('dashboard');
+                
+                // 更新当前日期
+                this.updateCurrentDate();
+            },
+            
+            // 设置事件监听
+            setupEventListeners() {
+                // 导航链接点击事件
+                document.querySelectorAll('.nav-link, .mobile-nav-link').forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        const pageId = link.getAttribute('data-page');
+                        this.showPage(pageId);
+                    });
+                });
+                
+                // 移动端菜单按钮
+                document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                    // 移动端菜单逻辑可以在这里添加
+                    alert('移动端菜单功能正在开发中');
+                });
+                
+                // 趋势筛选按钮
+                document.querySelectorAll('.trend-filter').forEach(button => {
+                    button.addEventListener('click', () => {
+                        document.querySelectorAll('.trend-filter').forEach(btn => {
+                            btn.classList.remove('bg-primary', 'text-white');
+                            btn.classList.add('bg-gray-200', 'text-gray-700');
+                        });
+                        
+                        button.classList.remove('bg-gray-200', 'text-gray-700');
+                        button.classList.add('bg-primary', 'text-white');
+                        
+                        this.trendFilterDays = parseInt(button.getAttribute('data-days'));
+                        this.updateActivityTrendChart();
+                    });
+                });
+                
+                // 周计划导航按钮
+                document.getElementById('prev-week').addEventListener('click', () => {
+                    this.currentWeekOffset--;
+                    this.updateWeeklyPlanPage();
+                });
+                
+                document.getElementById('next-week').addEventListener('click', () => {
+                    this.currentWeekOffset++;
+                    this.updateWeeklyPlanPage();
+                });
+                
+                // 周评估导航按钮
+                document.getElementById('prev-review-week').addEventListener('click', () => {
+                    this.currentWeekOffset--;
+                    this.updateWeeklyReviewPage();
+                });
+                
+                document.getElementById('next-review-week').addEventListener('click', () => {
+                    this.currentWeekOffset++;
+                    this.updateWeeklyReviewPage();
+                });
+                
+                // 保存周计划
+                document.getElementById('save-weekly-plan').addEventListener('click', () => {
+                    this.saveWeeklyPlan();
+                });
+                
+                // 保存周评估
+                document.getElementById('save-weekly-review').addEventListener('click', () => {
+                    this.saveWeeklyReview();
+                });
+                
+                // 评分选择
+                document.querySelectorAll('input[name="overall-rating"]').forEach(radio => {
+                    radio.addEventListener('change', () => {
+                        const rating = radio.value;
+                        const ratingText = document.getElementById('rating-text');
+                        
+                        const ratings = {
+                            '1': '需要很大改进',
+                            '2': '有一些问题',
+                            '3': '一般',
+                            '4': '很好',
+                            '5': '非常好'
+                        };
+                        
+                        ratingText.textContent = ratings[rating];
+                        
+                        // 更新星星颜色
+                        document.querySelectorAll('label[for^="rating-"]').forEach((label, index) => {
+                            if (index < rating) {
+                                label.classList.remove('text-gray-300');
+                                label.classList.add('text-yellow-400');
+                            } else {
+                                label.classList.remove('text-yellow-400');
+                                label.classList.add('text-gray-300');
+                            }
+                        });
+                    });
+                });
+                
+                // 个人账号按钮
+                document.getElementById('user-account-btn').addEventListener('click', () => {
+                    alert('个人账号功能正在开发中，敬请期待！');
+                });
+                
+                // 设置按钮
+                document.getElementById('settings-btn').addEventListener('click', () => {
+                    alert('设置功能正在开发中，敬请期待！');
+                });
+                
+                // 背景设置按钮
+
+                
+                // 设置模态框事件
+                this.setupModals();
+            },
+            
+            // 设置模态框事件
+            setupModals() {
+                // 添加活动按钮
+                document.getElementById('quick-add-btn').addEventListener('click', () => {
+                    this.showAddActivityModal();
+                });
+                
+                document.getElementById('add-activity-btn').addEventListener('click', () => {
+                    this.showAddActivityModal();
+                });
+                
+                document.getElementById('add-first-activity').addEventListener('click', () => {
+                    this.showAddActivityModal();
+                });
+                
+                document.getElementById('add-first-activity-table').addEventListener('click', () => {
+                    this.showAddActivityModal();
+                });
+                
+                // 关闭模态框按钮
+                document.querySelectorAll('.close-modal').forEach(button => {
+                    button.addEventListener('click', () => {
+                        document.getElementById('add-activity-modal').classList.add('hidden');
+                    });
+                });
+                
+                // 点击模态框外部关闭
+                document.getElementById('add-activity-modal').addEventListener('click', (e) => {
+                    if (e.target === document.getElementById('add-activity-modal')) {
+                        document.getElementById('add-activity-modal').classList.add('hidden');
+                    }
+                });
+                
+                // 添加活动表单提交
+                document.getElementById('add-activity-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.saveActivity();
+                });
+            },
+            
+            // 显示页面
+            showPage(pageId) {
+                // 隐藏所有页面
+                document.querySelectorAll('.page-content').forEach(page => {
+                    page.classList.add('hidden');
+                });
+                
+                // 显示选中的页面
+                const pageElement = document.getElementById(`${pageId}-page`);
+                if (pageElement) {
+                    pageElement.classList.remove('hidden');
+                    
+                    // 添加进入动画
+                    pageElement.classList.add('page-enter');
+                    setTimeout(() => {
+                        pageElement.classList.add('page-enter-active');
+                    }, 10);
+                    setTimeout(() => {
+                        pageElement.classList.remove('page-enter', 'page-enter-active');
+                    }, 300);
+                    
+                    // 更新页面标题
+                    const pageTitle = document.getElementById('page-title');
+                    switch (pageId) {
+                        case 'dashboard':
+                            pageTitle.textContent = '仪表盘';
+                            break;
+                        case 'activities':
+                            pageTitle.textContent = '活动记录';
+                            this.updateActivitiesPage();
+                            break;
+                        case 'weekly-plan':
+                            pageTitle.textContent = '周计划';
+                            this.updateWeeklyPlanPage();
+                            break;
+                        case 'weekly-review':
+                            pageTitle.textContent = '周评估';
+                            this.updateWeeklyReviewPage();
+                            break;
+                    }
+                    
+                    // 更新导航状态
+                    document.querySelectorAll('.nav-link').forEach(link => {
+                        if (link.getAttribute('data-page') === pageId) {
+                            link.classList.add('bg-primary', 'text-white');
+                            link.classList.remove('text-gray-700');
+                        } else {
+                            link.classList.remove('bg-primary', 'text-white');
+                            link.classList.add('text-gray-700');
+                        }
+                    });
+                    
+                    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                        if (link.getAttribute('data-page') === pageId) {
+                            link.classList.add('text-primary');
+                            link.classList.remove('text-gray-500');
+                        } else {
+                            link.classList.remove('text-primary');
+                            link.classList.add('text-gray-500');
+                        }
+                    });
+                    
+                    this.currentPage = pageId;
+                }
+            },
+            
+            // 显示添加活动模态框
+            showAddActivityModal() {
+                const modal = document.getElementById('add-activity-modal');
+                const form = document.getElementById('add-activity-form');
+                
+                // 重置表单
+                form.reset();
+                
+                // 设置默认日期为今天
+                const today = new Date();
+                const year = today.getFullYear();
+                const month = String(today.getMonth() + 1).padStart(2, '0');
+                const day = String(today.getDate()).padStart(2, '0');
+                document.getElementById('activity-date').value = `${year}-${month}-${day}`;
+                
+                // 显示模态框
+                modal.classList.remove('hidden');
+                
+                // 添加动画
+                const modalContent = modal.querySelector('.modal-content');
+                modalContent.style.transform = 'translate(-50%, -60%)';
+                setTimeout(() => {
+                    modalContent.style.transform = 'translate(-50%, -50%)';
+                }, 10);
+            },
+            
+            // 保存活动
+            saveActivity() {
+                const form = document.getElementById('add-activity-form');
+                const type = form.querySelector('input[name="activity-type"]:checked').value;
+                const description = document.getElementById('activity-description').value;
+                const date = new Date(document.getElementById('activity-date').value);
+                const duration = parseInt(document.getElementById('activity-duration').value) || 0;
+                const notes = document.getElementById('activity-notes').value;
+                const completed = document.getElementById('activity-completed').checked;
+                
+                if (!description) {
+                    alert('请输入活动描述');
+                    return;
+                }
+                
+                // 添加活动
+                AppData.addActivity({
+                    type,
+                    description,
+                    date,
+                    duration,
+                    notes,
+                    completed
+                });
+                
+                // 关闭模态框
+                document.getElementById('add-activity-modal').classList.add('hidden');
+                
+                // 更新相关页面
+                if (this.currentPage === 'dashboard') {
+                    this.updateDashboard();
+                } else if (this.currentPage === 'activities') {
+                    this.updateActivitiesPage();
+                }
+            },
+            
+            // 初始化仪表盘
+            initDashboard() {
+                // 初始化活动分布图表
+                this.initActivityDistributionChart();
+                
+                // 初始化活动趋势图表
+                this.initActivityTrendChart();
+                
+                // 更新仪表盘
+                this.updateDashboard();
+            },
+            
+            // 更新仪表盘
+            updateDashboard() {
+                // 获取今日活动
+                const todayActivities = AppData.getTodayActivities();
+                
+                // 更新今日活动数量
+                document.getElementById('today-activities-count').textContent = todayActivities.length;
+                
+                // 更新今日活动列表
+                const activitiesList = document.getElementById('today-activities-list');
+                const noActivitiesMessage = document.getElementById('no-activities-today');
+                
+                if (todayActivities.length === 0) {
+                    noActivitiesMessage.classList.remove('hidden');
+                    activitiesList.innerHTML = '';
+                } else {
+                    noActivitiesMessage.classList.add('hidden');
+                    activitiesList.innerHTML = todayActivities.map(activity => {
+                        const activityType = this.getActivityTypeInfo(activity.type);
+                        return `
+                            <div class="flex items-center p-3 rounded-lg activity-${activity.type}">
+                                <div class="w-10 h-10 rounded-full ${activityType.bgColor} flex items-center justify-center ${activityType.textColor}">
+                                    <i class="fa ${activityType.icon}"></i>
+                                </div>
+                                <div class="ml-3 flex-1">
+                                    <p class="text-sm font-medium text-gray-800">${activity.description}</p>
+                                    <p class="text-xs text-gray-500">${activity.duration} 分钟</p>
+                                </div>
+                                <div class="flex items-center">
+                                    <span class="inline-block w-3 h-3 rounded-full ${activity.completed ? 'bg-green-500' : 'bg-gray-300'}"></span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+                
+                // 更新活动分布图表
+                this.updateActivityDistributionChart();
+                
+                // 更新活动趋势图表
+                this.updateActivityTrendChart();
+                
+                // 更新本周计划完成率
+                this.updateWeeklyCompletionRate();
+                
+                // 更新总活动时长
+                this.updateTotalDuration();
+                
+                // 更新连续打卡天数
+                this.updateStreakDays();
+            },
+            
+            // 初始化活动分布图表
+            initActivityDistributionChart() {
+                const ctx = document.getElementById('activity-distribution-chart').getContext('2d');
+                this.activityDistributionChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['运动', '弹琴', '学习', '饮食', '其他'],
+                        datasets: [{
+                            data: [0, 0, 0, 0, 0],
+                            backgroundColor: [
+                                '#3B82F6', // 蓝色
+                                '#10B981', // 绿色
+                                '#F59E0B', // 橙色
+                                '#EC4899', // 粉色
+                                '#6B7280'  // 灰色
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '70%',
+                        plugins: {
+                            legend: {
+                                display: false
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.raw || 0;
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                                        return `${label}: ${percentage}%`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            },
+            
+            // 更新活动分布图表
+            updateActivityDistributionChart() {
+                // 获取最近30天的活动
+                const endDate = new Date();
+                const startDate = new Date();
+                startDate.setDate(startDate.getDate() - 30);
+                
+                const recentActivities = AppData.getActivitiesByDateRange(startDate, endDate);
+                
+                // 按类型分组
+                const typeCounts = {
+                    exercise: 0,
+                    piano: 0,
+                    study: 0,
+                    diet: 0,
+                    other: 0
+                };
+                
+                recentActivities.forEach(activity => {
+                    if (typeCounts.hasOwnProperty(activity.type)) {
+                        typeCounts[activity.type]++;
+                    } else {
+                        typeCounts.other++;
+                    }
+                });
+                
+                // 更新图表数据
+                this.activityDistributionChart.data.datasets[0].data = [
+                    typeCounts.exercise,
+                    typeCounts.piano,
+                    typeCounts.study,
+                    typeCounts.diet,
+                    typeCounts.other
+                ];
+                
+                this.activityDistributionChart.update();
+            },
+            
+            // 初始化活动趋势图表
+            initActivityTrendChart() {
+                const ctx = document.getElementById('activity-trend-chart').getContext('2d');
+                this.activityTrendChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [
+                            {
+                                label: '运动',
+                                data: [],
+                                borderColor: '#3B82F6',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                fill: true,
+                                tension: 0.4
+                            },
+                            {
+                                label: '弹琴',
+                                data: [],
+                                borderColor: '#10B981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                fill: true,
+                                tension: 0.4
+                            },
+                            {
+                                label: '学习',
+                                data: [],
+                                borderColor: '#F59E0B',
+                                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                                fill: true,
+                                tension: 0.4
+                            },
+                            {
+                                label: '饮食',
+                                data: [],
+                                borderColor: '#EC4899',
+                                backgroundColor: 'rgba(236, 72, 153, 0.1)',
+                                fill: true,
+                                tension: 0.4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                                labels: {
+                                    usePointStyle: true,
+                                    boxWidth: 6
+                                }
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                },
+                                ticks: {
+                                    callback: function(value) {
+                                        return value + '分钟';
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            },
+            
+            // 更新活动趋势图表
+            updateActivityTrendChart() {
+                // 获取日期范围
+                const endDate = new Date();
+                const startDate = new Date();
+                startDate.setDate(startDate.getDate() - this.trendFilterDays + 1);
+                
+                // 生成日期标签
+                const labels = [];
+                const dateMap = {};
+                
+                for (let i = 0; i < this.trendFilterDays; i++) {
+                    const date = new Date(startDate);
+                    date.setDate(startDate.getDate() + i);
+                    
+                    const dateStr = date.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' });
+                    labels.push(dateStr);
+                    
+                    dateMap[date.toDateString()] = i;
+                }
+                
+                // 初始化数据
+                const exerciseData = new Array(this.trendFilterDays).fill(0);
+                const pianoData = new Array(this.trendFilterDays).fill(0);
+                const studyData = new Array(this.trendFilterDays).fill(0);
+                const dietData = new Array(this.trendFilterDays).fill(0);
+                
+                // 获取活动数据
+                const activities = AppData.getActivitiesByDateRange(startDate, endDate);
+                
+                // 按日期和类型分组
+                activities.forEach(activity => {
+                    const activityDate = new Date(activity.date);
+                    const dateKey = activityDate.toDateString();
+                    
+                    if (dateMap.hasOwnProperty(dateKey)) {
+                        const index = dateMap[dateKey];
+                        
+                        switch (activity.type) {
+                            case 'exercise':
+                                exerciseData[index] += activity.duration;
+                                break;
+                            case 'piano':
+                                pianoData[index] += activity.duration;
+                                break;
+                            case 'study':
+                                studyData[index] += activity.duration;
+                                break;
+                            case 'diet':
+                                dietData[index] += activity.duration;
+                                break;
+                        }
+                    }
+                });
+                
+                // 更新图表数据
+                this.activityTrendChart.data.labels = labels;
+                this.activityTrendChart.data.datasets[0].data = exerciseData;
+                this.activityTrendChart.data.datasets[1].data = pianoData;
+                this.activityTrendChart.data.datasets[2].data = studyData;
+                this.activityTrendChart.data.datasets[3].data = dietData;
+                
+                this.activityTrendChart.update();
+            },
+            
+            // 更新本周计划完成率
+            updateWeeklyCompletionRate() {
+                const today = new Date();
+                const currentWeekStart = new Date(today);
+                const day = currentWeekStart.getDay();
+                const diff = currentWeekStart.getDate() - day + (day === 0 ? -6 : 1); // 调整到周一
+                currentWeekStart.setDate(diff);
+                
+                const currentWeekEnd = new Date(currentWeekStart);
+                currentWeekEnd.setDate(currentWeekStart.getDate() + 6);
+                
+                // 获取本周计划
+                const weekPlan = AppData.getWeekPlanByDate(currentWeekStart);
+                
+                if (weekPlan) {
+                    // 获取本周活动
+                    const weekActivities = AppData.getActivitiesByDateRange(currentWeekStart, currentWeekEnd);
+                    
+                    // 计算完成率
+                    let totalTarget = 0;
+                    let totalActual = 0;
+                    
+                    weekPlan.activities.forEach(planActivity => {
+                        const typeActivities = weekActivities.filter(activity => activity.type === planActivity.type);
+                        const actualDuration = typeActivities.reduce((total, activity) => total + activity.duration, 0);
+                        const actualCount = typeActivities.length;
+                        
+                        if (planActivity.targetDuration > 0) {
+                            totalTarget += planActivity.targetDuration;
+                            totalActual += actualDuration;
+                        }
+                        
+                        if (planActivity.targetCount > 0) {
+                            totalTarget += planActivity.targetCount;
+                            totalActual += actualCount;
+                        }
+                    });
+                    
+                    const completionRate = totalTarget > 0 ? Math.round((totalActual / totalTarget) * 100) : 0;
+                    
+                    // 更新UI
+                    document.getElementById('weekly-completion-rate').textContent = `${completionRate}%`;
+                    document.getElementById('completion-progress').style.width = `${completionRate}%`;
+                } else {
+                    document.getElementById('weekly-completion-rate').textContent = '0%';
+                    document.getElementById('completion-progress').style.width = '0%';
+                }
+            },
+            
+            // 更新总活动时长
+            updateTotalDuration() {
+                // 计算总时长
+                const totalDuration = AppData.activities.reduce((total, activity) => total + activity.duration, 0);
+                
+                // 计算本周时长
+                const today = new Date();
+                const currentWeekStart = new Date(today);
+                const day = currentWeekStart.getDay();
+                const diff = currentWeekStart.getDate() - day + (day === 0 ? -6 : 1); // 调整到周一
+                currentWeekStart.setDate(diff);
+                
+                const currentWeekEnd = new Date(currentWeekStart);
+                currentWeekEnd.setDate(currentWeekStart.getDate() + 6);
+                
+                const weekActivities = AppData.getActivitiesByDateRange(currentWeekStart, currentWeekEnd);
+                const weeklyDuration = weekActivities.reduce((total, activity) => total + activity.duration, 0);
+                
+                // 更新UI
+                document.getElementById('total-duration').textContent = `${totalDuration} 分钟`;
+                document.getElementById('weekly-duration').textContent = weeklyDuration;
+            },
+            
+            // 更新连续打卡天数
+            updateStreakDays() {
+                // 按日期分组活动
+                const activitiesByDate = {};
+                AppData.activities.forEach(activity => {
+                    const date = new Date(activity.date);
+                    date.setHours(0, 0, 0, 0);
+                    const dateKey = date.toDateString();
+                    
+                    if (!activitiesByDate[dateKey]) {
+                        activitiesByDate[dateKey] = [];
+                    }
+                    
+                    activitiesByDate[dateKey].push(activity);
+                });
+                
+                // 计算连续天数
+                let streakDays = 0;
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                for (let i = 0; i < 365; i++) {
+                    const checkDate = new Date(today);
+                    checkDate.setDate(today.getDate() - i);
+                    const dateKey = checkDate.toDateString();
+                    
+                    if (activitiesByDate[dateKey] && activitiesByDate[dateKey].length > 0) {
+                        streakDays++;
+                    } else {
+                        break;
+                    }
+                }
+                
+                // 更新UI
+                document.getElementById('streak-days').textContent = streakDays;
+                document.getElementById('days-to-goal').textContent = Math.max(0, 30 - streakDays);
+            },
+            
+            // 更新当前日期
+            updateCurrentDate() {
+                const today = new Date();
+                const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+                document.getElementById('current-date').textContent = today.toLocaleDateString('zh-CN', options);
+            },
+            
+            // 更新活动记录页面
+            updateActivitiesPage() {
+                const tableBody = document.getElementById('activities-table-body');
+                const activities = AppData.activities.sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                if (activities.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="px-6 py-8 text-center text-gray-500">
+                                <i class="fa fa-calendar-o text-4xl mb-2"></i>
+                                <p>还没有记录任何活动</p>
+                                <button id="add-first-activity-table" class="mt-4 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-light transition-all">
+                                    添加第一个活动
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    
+                    // 重新绑定事件
+                    document.getElementById('add-first-activity-table').addEventListener('click', () => {
+                        this.showAddActivityModal();
+                    });
+                } else {
+                    tableBody.innerHTML = activities.map(activity => {
+                        const activityType = this.getActivityTypeInfo(activity.type);
+                        const date = new Date(activity.date).toLocaleDateString('zh-CN');
+                        
+                        return `
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 rounded-full ${activityType.bgColor} flex items-center justify-center ${activityType.textColor} mr-3">
+                                            <i class="fa ${activityType.icon}"></i>
+                                        </div>
+                                        <div>
+                                            <div class="text-sm font-medium text-gray-900">${activity.description}</div>
+                                            <div class="text-xs text-gray-500">${activity.notes || '-'}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-${activityType.colorClass} bg-opacity-30 text-gray-800">
+                                        ${activityType.name}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    ${date}
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    ${activity.duration} 分钟
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${activity.completed ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">
+                                        ${activity.completed ? '已完成' : '未完成'}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    <button class="text-primary hover:text-primary-light mr-3" onclick="AppController.editActivity('${activity.id}')">
+                                        <i class="fa fa-pencil"></i>
+                                    </button>
+                                    <button class="text-red-500 hover:text-red-700" onclick="AppController.deleteActivity('${activity.id}')">
+                                        <i class="fa fa-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+                
+                // 更新统计信息
+                document.getElementById('activities-showing').textContent = Math.min(10, activities.length);
+                document.getElementById('activities-total').textContent = activities.length;
+            },
+            
+            // 编辑活动
+            editActivity(id) {
+                const activity = AppData.activities.find(activity => activity.id === id);
+                if (!activity) return;
+                
+                // 显示模态框
+                const modal = document.getElementById('add-activity-modal');
+                const form = document.getElementById('add-activity-form');
+                
+                // 填充表单数据
+                document.querySelector(`input[name="activity-type"][value="${activity.type}"]`).checked = true;
+                document.getElementById('activity-description').value = activity.description;
+                
+                const date = new Date(activity.date);
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                document.getElementById('activity-date').value = `${year}-${month}-${day}`;
+                
+                document.getElementById('activity-duration').value = activity.duration;
+                document.getElementById('activity-notes').value = activity.notes || '';
+                document.getElementById('activity-completed').checked = activity.completed;
+                
+                // 显示模态框
+                modal.classList.remove('hidden');
+                
+                // 修改表单提交事件
+                const originalSubmitHandler = document.getElementById('add-activity-form').onsubmit;
+                
+                document.getElementById('add-activity-form').onsubmit = (e) => {
+                    e.preventDefault();
+                    
+                    // 获取表单数据
+                    const type = document.querySelector('input[name="activity-type"]:checked').value;
+                    const description = document.getElementById('activity-description').value;
+                    const date = new Date(document.getElementById('activity-date').value);
+                    const duration = parseInt(document.getElementById('activity-duration').value) || 0;
+                    const notes = document.getElementById('activity-notes').value;
+                    const completed = document.getElementById('activity-completed').checked;
+                    
+                    if (!description) {
+                        alert('请输入活动描述');
+                        return;
+                    }
+                    
+                    // 更新活动
+                    AppData.updateActivity(id, {
+                        type,
+                        description,
+                        date,
+                        duration,
+                        notes,
+                        completed
+                    });
+                    
+                    // 关闭模态框
+                    modal.classList.add('hidden');
+                    
+                    // 恢复原始提交处理程序
+                    document.getElementById('add-activity-form').onsubmit = originalSubmitHandler;
+                    
+                    // 更新相关页面
+                    if (this.currentPage === 'dashboard') {
+                        this.updateDashboard();
+                    } else if (this.currentPage === 'activities') {
+                        this.updateActivitiesPage();
+                    }
+                };
+            },
+            
+            // 删除活动
+            deleteActivity(id) {
+                if (confirm('确定要删除这个活动吗？')) {
+                    AppData.deleteActivity(id);
+                    
+                    // 更新相关页面
+                    if (this.currentPage === 'dashboard') {
+                        this.updateDashboard();
+                    } else if (this.currentPage === 'activities') {
+                        this.updateActivitiesPage();
+                    }
+                }
+            },
+            
+            // 初始化周计划页面
+            initWeeklyPlanPage() {
+                this.updateWeeklyPlanPage();
+            },
+            
+            // 更新周计划页面
+            updateWeeklyPlanPage() {
+                // 计算当前周的日期范围
+                const today = new Date();
+                const currentWeekStart = new Date(today);
+                const day = currentWeekStart.getDay();
+                const diff = currentWeekStart.getDate() - day + (day === 0 ? -6 : 1); // 调整到周一
+                currentWeekStart.setDate(diff + (this.currentWeekOffset * 7));
+                
+                const currentWeekEnd = new Date(currentWeekStart);
+                currentWeekEnd.setDate(currentWeekStart.getDate() + 6);
+                
+                // 更新周范围显示
+                const formatOptions = { month: 'short', day: 'numeric' };
+                const weekRange = `${currentWeekStart.toLocaleDateString('zh-CN', formatOptions)} - ${currentWeekEnd.toLocaleDateString('zh-CN', formatOptions)}`;
+                document.getElementById('current-week-range').textContent = weekRange;
+                
+                // 更新日历日期
+                const weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+                
+                for (let i = 0; i < 7; i++) {
+                    const date = new Date(currentWeekStart);
+                    date.setDate(currentWeekStart.getDate() + i);
+                    
+                    document.getElementById(`${weekdays[i]}-date`).textContent = `${date.getMonth() + 1}/${date.getDate()}`;
+                }
+                
+                // 加载现有计划
+                const existingPlan = AppData.getWeekPlanByDate(currentWeekStart);
+                if (existingPlan) {
+                    // 填充目标输入框
+                    existingPlan.activities.forEach(activity => {
+                        switch (activity.type) {
+                            case 'exercise':
+                                document.getElementById('exercise-duration').value = activity.targetDuration || '';
+                                document.getElementById('exercise-count').value = activity.targetCount || '';
+                                break;
+                            case 'piano':
+                                document.getElementById('piano-duration').value = activity.targetDuration || '';
+                                document.getElementById('piano-count').value = activity.targetCount || '';
+                                break;
+                            case 'study':
+                                document.getElementById('study-duration').value = activity.targetDuration || '';
+                                document.getElementById('study-count').value = activity.targetCount || '';
+                                break;
+                            case 'diet':
+                                document.getElementById('diet-count').value = activity.targetCount || '';
+                                break;
+                        }
+                    });
+                    
+                    // 填充本周重点
+                    document.getElementById('weekly-focus').value = existingPlan.notes || '';
+                } else {
+                    // 清空输入框
+                    document.getElementById('exercise-duration').value = '';
+                    document.getElementById('exercise-count').value = '';
+                    document.getElementById('piano-duration').value = '';
+                    document.getElementById('piano-count').value = '';
+                    document.getElementById('study-duration').value = '';
+                    document.getElementById('study-count').value = '';
+                    document.getElementById('diet-count').value = '';
+                    document.getElementById('weekly-focus').value = '';
+                }
+                
+                // 加载每日活动
+                this.loadWeeklyActivities(currentWeekStart);
+            },
+            
+            // 加载每周活动
+            loadWeeklyActivities(startDate) {
+                const weekdays = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+                
+                for (let i = 0; i < 7; i++) {
+                    const date = new Date(startDate);
+                    date.setDate(startDate.getDate() + i);
+                    
+                    // 设置时间为当天的开始和结束
+                    date.setHours(0, 0, 0, 0);
+                    const endOfDay = new Date(date);
+                    endOfDay.setHours(23, 59, 59, 999);
+                    
+                    // 获取当天的活动
+                    const dayActivities = AppData.activities.filter(activity => {
+                        const activityDate = new Date(activity.date);
+                        return activityDate >= date && activityDate <= endOfDay;
+                    });
+                    
+                    // 更新UI
+                    const activitiesContainer = document.getElementById(`${weekdays[i]}-activities`);
+                    
+                    if (dayActivities.length === 0) {
+                        activitiesContainer.innerHTML = `
+                            <div class="text-center text-gray-400 text-sm py-2">
+                                <i class="fa fa-plus-circle"></i> 添加活动
+                            </div>
+                        `;
+                    } else {
+                        activitiesContainer.innerHTML = dayActivities.map(activity => {
+                            const activityType = this.getActivityTypeInfo(activity.type);
+                            return `
+                                <div class="flex items-center p-2 rounded-lg activity-${activity.type} text-sm">
+                                    <div class="w-6 h-6 rounded-full ${activityType.bgColor} flex items-center justify-center ${activityType.textColor} text-xs">
+                                        <i class="fa ${activityType.icon}"></i>
+                                    </div>
+                                    <div class="ml-2 flex-1 truncate">
+                                        <span>${activity.description}</span>
+                                    </div>
+                                    <span class="text-xs text-gray-500">${activity.duration}分钟</span>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                }
+            },
+            
+            // 保存周计划
+            saveWeeklyPlan() {
+                // 计算当前周的日期范围
+                const today = new Date();
+                const currentWeekStart = new Date(today);
+                const day = currentWeekStart.getDay();
+                const diff = currentWeekStart.getDate() - day + (day === 0 ? -6 : 1); // 调整到周一
+                currentWeekStart.setDate(diff + (this.currentWeekOffset * 7));
+                
+                const currentWeekEnd = new Date(currentWeekStart);
+                currentWeekEnd.setDate(currentWeekStart.getDate() + 6);
+                
+                // 收集活动目标
+                const activities = [];
+                
+                // 运动目标
+                const exerciseDuration = parseInt(document.getElementById('exercise-duration').value);
+                const exerciseCount = parseInt(document.getElementById('exercise-count').value);
+                if (exerciseDuration || exerciseCount) {
+                    activities.push({
+                        type: 'exercise',
+                        targetDuration: exerciseDuration || 0,
+                        targetCount: exerciseCount || 0,
+                        notes: ''
+                    });
+                }
+                
+                // 弹琴目标
+                const pianoDuration = parseInt(document.getElementById('piano-duration').value);
+                const pianoCount = parseInt(document.getElementById('piano-count').value);
+                if (pianoDuration || pianoCount) {
+                    activities.push({
+                        type: 'piano',
+                        targetDuration: pianoDuration || 0,
+                        targetCount: pianoCount || 0,
+                        notes: ''
+                    });
+                }
+                
+                // 学习目标
+                const studyDuration = parseInt(document.getElementById('study-duration').value);
+                const studyCount = parseInt(document.getElementById('study-count').value);
+                if (studyDuration || studyCount) {
+                    activities.push({
+                        type: 'study',
+                        targetDuration: studyDuration || 0,
+                        targetCount: studyCount || 0,
+                        notes: ''
+                    });
+                }
+                
+                // 饮食目标
+                const dietCount = parseInt(document.getElementById('diet-count').value);
+                if (dietCount) {
+                    activities.push({
+                        type: 'diet',
+                        targetCount: dietCount,
+                        notes: ''
+                    });
+                }
+                
+                // 本周重点
+                const weeklyFocus = document.getElementById('weekly-focus').value;
+                
+                // 查找现有计划
+                const existingPlan = AppData.weeklyPlans.find(plan => {
+                    return plan.startDate.getTime() === currentWeekStart.getTime() && 
+                           plan.endDate.getTime() === currentWeekEnd.getTime();
+                });
+                
+                if (existingPlan) {
+                    // 更新现有计划
+                    AppData.updateWeeklyPlan(existingPlan.id, {
+                        activities,
+                        notes: weeklyFocus
+                    });
+                } else {
+                    // 创建新计划
+                    AppData.addWeeklyPlan({
+                        startDate: currentWeekStart,
+                        endDate: currentWeekEnd,
+                        activities,
+                        notes: weeklyFocus
+                    });
+                }
+                
+                // 显示成功消息
+                alert('周计划已保存');
+                
+                // 如果当前页面是仪表盘，更新仪表盘
+                if (this.currentPage === 'dashboard') {
+                    this.updateDashboard();
+                }
+            },
+            
+            // 初始化周评估页面
+            initWeeklyReviewPage() {
+                this.updateWeeklyReviewPage();
+            },
+            
+            // 更新周评估页面
+            updateWeeklyReviewPage() {
+                // 计算当前周的日期范围
+                const today = new Date();
+                const currentWeekStart = new Date(today);
+                const day = currentWeekStart.getDay();
+                const diff = currentWeekStart.getDate() - day + (day === 0 ? -6 : 1); // 调整到周一
+                currentWeekStart.setDate(diff + (this.currentWeekOffset * 7));
+                
+                const currentWeekEnd = new Date(currentWeekStart);
+                currentWeekEnd.setDate(currentWeekStart.getDate() + 6);
+                
+                // 更新周范围显示
+                const formatOptions = { month: 'short', day: 'numeric' };
+                const weekRange = `${currentWeekStart.toLocaleDateString('zh-CN', formatOptions)} - ${currentWeekEnd.toLocaleDateString('zh-CN', formatOptions)}`;
+                document.getElementById('review-week-range').textContent = weekRange;
+                
+                // 加载现有评估
+                const existingReview = AppData.getWeekReviewByDate(currentWeekStart);
+                
+                // 加载周计划
+                const weekPlan = AppData.getWeekPlanByDate(currentWeekStart);
+                
+                // 获取本周活动
+                const weekActivities = AppData.getActivitiesByDateRange(currentWeekStart, currentWeekEnd);
+                
+                // 计算完成率
+                let completionRate = 0;
+                let actualActivities = [];
+                
+                if (weekPlan) {
+                    // 按类型分组计算
+                    weekPlan.activities.forEach(planActivity => {
+                        const typeActivities = weekActivities.filter(activity => activity.type === planActivity.type);
+                        const actualDuration = typeActivities.reduce((total, activity) => total + activity.duration, 0);
+                        const actualCount = typeActivities.length;
+                        
+                        actualActivities.push({
+                            type: planActivity.type,
+                            actualDuration,
+                            actualCount,
+                            targetDuration: planActivity.targetDuration || 0,
+                            targetCount: planActivity.targetCount || 0
+                        });
+                    });
+                    
+                    // 计算总体完成率
+                    let totalTarget = 0;
+                    let totalActual = 0;
+                    
+                    actualActivities.forEach(activity => {
+                        if (activity.targetDuration > 0) {
+                            totalTarget += activity.targetDuration;
+                            totalActual += activity.actualDuration;
+                        }
+                        
+                        if (activity.targetCount > 0) {
+                            totalTarget += activity.targetCount;
+                            totalActual += activity.actualCount;
+                        }
+                    });
+                    
+                    completionRate = totalTarget > 0 ? Math.round((totalActual / totalTarget) * 100) : 0;
+                }
+                
+                // 更新完成率图表
+                this.updateCompletionRateChart(actualActivities);
+                
+                // 更新时间分布图表
+                this.updateTimeDistributionChart(weekActivities);
+                
+                // 更新活动详情表格
+                this.updateReviewActivitiesTable(actualActivities);
+                
+                // 如果有现有评估，填充表单
+                if (existingReview) {
+                    document.getElementById('strengths').value = existingReview.strengths || '';
+                    document.getElementById('improvements').value = existingReview.improvements || '';
+                    document.getElementById('next-week-focus').value = existingReview.nextWeekFocus || '';
+                    
+                    // 设置评分
+                    const ratingRadio = document.getElementById(`rating-${existingReview.overallRating}`);
+                    if (ratingRadio) {
+                        ratingRadio.checked = true;
+                        
+                        // 更新评分文本
+                        const ratings = {
+                            '1': '需要很大改进',
+                            '2': '有一些问题',
+                            '3': '一般',
+                            '4': '很好',
+                            '5': '非常好'
+                        };
+                        
+                        document.getElementById('rating-text').textContent = ratings[existingReview.overallRating];
+                        
+                        // 更新星星颜色
+                        document.querySelectorAll('label[for^="rating-"]').forEach((label, index) => {
+                            if (index < existingReview.overallRating) {
+                                label.classList.remove('text-gray-300');
+                                label.classList.add('text-yellow-400');
+                            } else {
+                                label.classList.remove('text-yellow-400');
+                                label.classList.add('text-gray-300');
+                            }
+                        });
+                    }
+                } else {
+                    // 清空表单
+                    document.getElementById('strengths').value = '';
+                    document.getElementById('improvements').value = '';
+                    document.getElementById('next-week-focus').value = '';
+                    
+                    // 清除评分
+                    document.querySelectorAll('input[name="overall-rating"]').forEach(radio => {
+                        radio.checked = false;
+                    });
+                    
+                    document.getElementById('rating-text').textContent = '请选择评分';
+                    
+                    // 重置星星颜色
+                    document.querySelectorAll('label[for^="rating-"]').forEach(label => {
+                        label.classList.remove('text-yellow-400');
+                        label.classList.add('text-gray-300');
+                    });
+                }
+            },
+            
+            // 更新完成率图表
+            updateCompletionRateChart(actualActivities) {
+                const ctx = document.getElementById('completion-rate-chart').getContext('2d');
+                
+                // 如果图表已存在，销毁它
+                if (this.completionRateChart) {
+                    this.completionRateChart.destroy();
+                }
+                
+                // 准备数据
+                const labels = [];
+                const completionRates = [];
+                const backgroundColors = [];
+                
+                actualActivities.forEach(activity => {
+                    const typeInfo = this.getActivityTypeInfo(activity.type);
+                    labels.push(typeInfo.name);
+                    
+                    let rate = 0;
+                    if (activity.targetDuration > 0 && activity.targetCount > 0) {
+                        const durationRate = (activity.actualDuration / activity.targetDuration) * 100;
+                        const countRate = (activity.actualCount / activity.targetCount) * 100;
+                        rate = Math.round((durationRate + countRate) / 2);
+                    } else if (activity.targetDuration > 0) {
+                        rate = Math.round((activity.actualDuration / activity.targetDuration) * 100);
+                    } else if (activity.targetCount > 0) {
+                        rate = Math.round((activity.actualCount / activity.targetCount) * 100);
+                    }
+                    
+                    completionRates.push(Math.min(rate, 100));
+                    backgroundColors.push(typeInfo.color);
+                });
+                
+                // 创建图表
+                this.completionRateChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: '完成率 (%)',
+                            data: completionRates,
+                            backgroundColor: backgroundColors,
+                            borderWidth: 0,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                grid: {
+                                    color: 'rgba(0, 0, 0, 0.05)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        }
+                    }
+                });
+            },
+            
+            // 更新时间分布图表
+            updateTimeDistributionChart(activities) {
+                const ctx = document.getElementById('time-distribution-chart').getContext('2d');
+                
+                // 如果图表已存在，销毁它
+                if (this.timeDistributionChart) {
+                    this.timeDistributionChart.destroy();
+                }
+                
+                // 按类型分组计算时长
+                const typeDurations = {
+                    exercise: 0,
+                    piano: 0,
+                    study: 0,
+                    diet: 0,
+                    other: 0
+                };
+                
+                activities.forEach(activity => {
+                    if (typeDurations.hasOwnProperty(activity.type)) {
+                        typeDurations[activity.type] += activity.duration;
+                    } else {
+                        typeDurations.other += activity.duration;
+                    }
+                });
+                
+                // 准备数据
+                const labels = [];
+                const durations = [];
+                const backgroundColors = [];
+                
+                for (const [type, duration] of Object.entries(typeDurations)) {
+                    if (duration > 0) {
+                        const typeInfo = this.getActivityTypeInfo(type);
+                        labels.push(typeInfo.name);
+                        durations.push(duration);
+                        backgroundColors.push(typeInfo.color);
+                    }
+                }
+                
+                // 创建图表
+                this.timeDistributionChart = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: durations,
+                            backgroundColor: backgroundColors,
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    usePointStyle: true,
+                                    boxWidth: 6
+                                }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.raw || 0;
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                                        return `${label}: ${value}分钟 (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            },
+            
+            // 更新活动详情表格
+            updateReviewActivitiesTable(actualActivities) {
+                const tableBody = document.getElementById('review-activities-table');
+                
+                if (actualActivities.length === 0) {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="6" class="px-6 py-4 text-center text-gray-500">暂无数据</td>
+                        </tr>
+                    `;
+                } else {
+                    tableBody.innerHTML = actualActivities.map(activity => {
+                        const typeInfo = this.getActivityTypeInfo(activity.type);
+                        
+                        let durationRate = '-';
+                        if (activity.targetDuration > 0) {
+                            durationRate = `${Math.round((activity.actualDuration / activity.targetDuration) * 100)}%`;
+                        }
+                        
+                        let countRate = '-';
+                        if (activity.targetCount > 0) {
+                            countRate = `${Math.round((activity.actualCount / activity.targetCount) * 100)}%`;
+                        }
+                        
+                        let overallRate = 0;
+                        if (activity.targetDuration > 0 && activity.targetCount > 0) {
+                            overallRate = Math.round(((parseInt(durationRate) + parseInt(countRate)) / 2));
+                        } else if (activity.targetDuration > 0) {
+                            overallRate = parseInt(durationRate);
+                        } else if (activity.targetCount > 0) {
+                            overallRate = parseInt(countRate);
+                        }
+                        
+                        return `
+                            <tr>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="w-8 h-8 rounded-full ${typeInfo.bgColor} flex items-center justify-center ${typeInfo.textColor} mr-2">
+                                            <i class="fa ${typeInfo.icon}"></i>
+                                        </div>
+                                        <div class="text-sm text-gray-900">${typeInfo.name}</div>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">${activity.targetDuration || '-'}</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">${activity.actualDuration || '-'}</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">${activity.targetCount || '-'}</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">${activity.actualCount || '-'}</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="w-full bg-gray-200 rounded-full h-2">
+                                        <div class="bg-${typeInfo.colorClass} rounded-full h-2" style="width: ${overallRate}%"></div>
+                                    </div>
+                                    <div class="text-xs text-gray-500 mt-1">${overallRate}%</div>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            },
+            
+            // 保存周评估
+            saveWeeklyReview() {
+                // 计算当前周的日期范围
+                const today = new Date();
+                const currentWeekStart = new Date(today);
+                const day = currentWeekStart.getDay();
+                const diff = currentWeekStart.getDate() - day + (day === 0 ? -6 : 1); // 调整到周一
+                currentWeekStart.setDate(diff + (this.currentWeekOffset * 7));
+                
+                const currentWeekEnd = new Date(currentWeekStart);
+                currentWeekEnd.setDate(currentWeekStart.getDate() + 6);
+                
+                // 获取表单数据
+                const strengths = document.getElementById('strengths').value;
+                const improvements = document.getElementById('improvements').value;
+                const nextWeekFocus = document.getElementById('next-week-focus').value;
+                const overallRating = document.querySelector('input[name="overall-rating"]:checked')?.value || 0;
+                
+                // 获取周计划
+                const weekPlan = AppData.getWeekPlanByDate(currentWeekStart);
+                
+                // 获取本周活动
+                const weekActivities = AppData.getActivitiesByDateRange(currentWeekStart, currentWeekEnd);
+                
+                // 计算完成率和实际活动数据
+                let completionRate = 0;
+                let actualActivities = [];
+                
+                if (weekPlan) {
+                    // 按类型分组计算
+                    weekPlan.activities.forEach(planActivity => {
+                        const typeActivities = weekActivities.filter(activity => activity.type === planActivity.type);
+                        const actualDuration = typeActivities.reduce((total, activity) => total + activity.duration, 0);
+                        const actualCount = typeActivities.length;
+                        
+                        actualActivities.push({
+                            type: planActivity.type,
+                            actualDuration,
+                            actualCount,
+                            targetDuration: planActivity.targetDuration || 0,
+                            targetCount: planActivity.targetCount || 0
+                        });
+                    });
+                    
+                    // 计算总体完成率
+                    let totalTarget = 0;
+                    let totalActual = 0;
+                    
+                    actualActivities.forEach(activity => {
+                        if (activity.targetDuration > 0) {
+                            totalTarget += activity.targetDuration;
+                            totalActual += activity.actualDuration;
+                        }
+                        
+                        if (activity.targetCount > 0) {
+                            totalTarget += activity.targetCount;
+                            totalActual += activity.actualCount;
+                        }
+                    });
+                    
+                    completionRate = totalTarget > 0 ? Math.round((totalActual / totalTarget) * 100) : 0;
+                }
+                
+                // 查找现有评估
+                const existingReview = AppData.getWeekReviewByDate(currentWeekStart);
+                
+                if (existingReview) {
+                    // 更新现有评估
+                    AppData.weeklyReviews = AppData.weeklyReviews.map(review => {
+                        if (review.id === existingReview.id) {
+                            return {
+                                ...review,
+                                completionRate,
+                                actualActivities,
+                                strengths,
+                                improvements,
+                                nextWeekFocus,
+                                overallRating: parseInt(overallRating)
+                            };
+                        }
+                        return review;
+                    });
+                } else {
+                    // 创建新评估
+                    AppData.addWeeklyReview({
+                        planId: weekPlan?.id || '',
+                        startDate: currentWeekStart,
+                        endDate: currentWeekEnd,
+                        completionRate,
+                        actualActivities,
+                        strengths,
+                        improvements,
+                        nextWeekFocus,
+                        overallRating: parseInt(overallRating)
+                    });
+                }
+                
+                // 保存数据
+                AppData.saveWeeklyReviews();
+                
+                // 显示成功消息
+                alert('周评估已保存');
+            },
+            
+
+            
+            // 获取活动类型信息
+            getActivityTypeInfo(type) {
+                switch (type) {
+                    case 'exercise':
+                        return {
+                            name: '运动',
+                            icon: 'heartbeat',
+                            color: '#B39DDB',
+                            colorClass: 'macaron-purple',
+                            bgColor: 'bg-purple-100',
+                            textColor: 'text-purple-700'
+                        };
+                    case 'piano':
+                        return {
+                            name: '弹琴',
+                            icon: 'music',
+                            color: '#A5D6A7',
+                            colorClass: 'macaron-green',
+                            bgColor: 'bg-green-100',
+                            textColor: 'text-green-700'
+                        };
+                    case 'study':
+                        return {
+                            name: '学习',
+                            icon: 'book',
+                            color: '#FFCCBC',
+                            colorClass: 'macaron-orange',
+                            bgColor: 'bg-orange-100',
+                            textColor: 'text-orange-700'
+                        };
+                    case 'diet':
+                        return {
+                            name: '饮食',
+                            icon: 'cutlery',
+                            color: '#80DEEA',
+                            colorClass: 'macaron-teal',
+                            bgColor: 'bg-teal-100',
+                            textColor: 'text-teal-700'
+                        };
+                    default:
+                        return {
+                            name: '其他',
+                            icon: 'ellipsis-h',
+                            color: '#F8BBD0',
+                            colorClass: 'macaron-pink',
+                            bgColor: 'bg-pink-100',
+                            textColor: 'text-pink-700'
+                        };
+                }
+            }
+        };
+
+        // 初始化应用
+        document.addEventListener('DOMContentLoaded', () => {
+            AppController.init();
+        });
+    </script>
+</body>
+</html>
